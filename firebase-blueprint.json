@@ -1,0 +1,57 @@
+{
+  "entities": {
+    "prediction": {
+      "title": "Churn Prediction",
+      "description": "Records of churn predictions for customers",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "UID of the user who ran the prediction" },
+        "customerData": { "type": "object", "description": "Input features sent for prediction" },
+        "prediction": { "type": "object", "description": "Output result from the ML engine" },
+        "timestamp": { "type": "string", "format": "date-time", "description": "When the prediction was performed" },
+        "type": { "type": "string", "enum": ["individual", "batch"], "description": "Type of prediction run" }
+      },
+      "required": ["userId", "customerData", "prediction", "timestamp", "type"]
+    },
+    "userProfile": {
+      "title": "User Profile",
+      "description": "User account information",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "role": { "type": "string" },
+        "company": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "notification": {
+      "title": "Notification",
+      "description": "System alerts for the user",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "type": { "type": "string", "enum": ["info", "warning", "success"] },
+        "read": { "type": "boolean" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "firestore": {
+    "/predictions/{predictionId}": {
+      "schema": "prediction",
+      "description": "Collection of all predictions made in the system"
+    },
+    "/users/{userId}": {
+      "schema": "userProfile",
+      "description": "User profile storage"
+    },
+    "/notifications/{notificationId}": {
+      "schema": "notification",
+      "description": "User notification storage"
+    }
+  }
+}

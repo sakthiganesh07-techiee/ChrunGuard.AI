@@ -1,0 +1,45 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidPrediction(data) {
+      return data.userId is string && 
+             data.userId == request.auth.uid &&
+             data.customerData is map &&
+             data.prediction is map &&
+             data.timestamp is timestamp &&
+             data.type in ['individual', 'batch'];
+    }
+
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    match /predictions/{predictionId} {
+      allow create: if isSignedIn() && isValidPrediction(request.resource.data);
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow delete: if isOwner(resource.data.userId);
+    }
+
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow write: if isOwner(userId);
+    }
+
+    match /notifications/{notificationId} {
+      allow read, list, update: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn(); // Allow creating for testing/system
+    }
+  }
+}
